@@ -1,0 +1,18 @@
+/** Human readable report. This is not consumed by boulder */
+{
+	"manifest-version": "0.2",
+	"packages": {
+		"realtime-privileges": {
+			"files": [
+				"/usr/lib/sysusers.d/sysusers-realtime-privileges.conf",
+				"/usr/lib/udev/rules.d/40-realtime-privileges.rules",
+				"/usr/share/defaults/security/limits.d/99-realtime-privileges.conf",
+				"/usr/share/licenses/realtime-privileges/LICENSE"
+			],
+			"name": "realtime-privileges"
+		}
+	},
+	"source-name": "realtime-privileges",
+	"source-release": "1",
+	"source-version": "5"
+}

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 aerynOS Developers
+# SPDX-License-Identifier: MPL-2.0
+
+name        : realtime-privileges
+version     : "5"
+release     : 1
+homepage    : https://wiki.archlinux.org/index.php/Realtime_process_management
+upstreams   :
+    - https://gitlab.archlinux.org/archlinux/packaging/packages/realtime-privileges/-/archive/5-1/realtime-privileges-5-1.tar.gz : 993b639d86697f61b703a7c939b7fa61d56225fa4b5c3bead653852e2daec9f5
+summary     : Realtime privileges for users
+description : |
+    Realtime privileges for users
+license     : 0BSD
+install     : |
+    # realtime group installed through sysusers.d
+    %install_file sysusers-%(name).conf -t %(installroot)/usr/lib/sysusers.d/
+
+    # limits for realtime group
+    %install_file 99-%(name).conf -t %(installroot)/usr/share/defaults/security/limits.d/
+
+    # udev rules, giving access to devices for realtime group
+    %install_file 40-%(name).rules -t %(installroot)/usr/lib/udev/rules.d/
+    %install_file LICENSE -t %(installroot)/usr/share/licenses/%(name)/
