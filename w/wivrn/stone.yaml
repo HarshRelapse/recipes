@@ -1,0 +1,116 @@
+# SPDX-FileCopyrightText: 2026 aerynOS Developers
+# SPDX-License-Identifier: MPL-2.0
+
+name        : wivrn
+version     : "26.11"
+release     : 1
+homepage    : https://github.com/WiVRn/WiVRn
+upstreams   :
+    - https://github.com/WiVRn/WiVRn/archive/refs/tags/v26.11.tar.gz : 8f600e7a54b9ffe3d9ff0e0800d69359bbbb80d577bf7ca2619e79df2c3083d6
+summary     : The Linux OpenXR streaming application to standalone headsets
+description : |
+    WiVRn is an application that wirelessly streams a virtual reality game to a standalone VR headset from a Linux computer
+license     : GPL-3.0-or-later
+networking  : true
+builddeps   :
+    # Shared
+    - binary(appstreamcli)
+    - binary(gdbus-codegen)
+    - binary(glslc)
+    - binary(spirv-opt)
+    - pkgconfig(avahi-client)
+    - pkgconfig(avahi-glib)
+    - pkgconfig(icu-i18n)
+    - pkgconfig(icu-uc)
+    - pkgconfig(libarchive)
+    - pkgconfig(libavcodec)
+    - pkgconfig(libavutil)
+    - pkgconfig(libnotify)
+    - pkgconfig(libpipewire-0.3)
+    - pkgconfig(librsvg-2.0)
+    - pkgconfig(nlohmann_json)
+    - pkgconfig(openssl)
+    - pkgconfig(openxr)
+    - pkgconfig(x264)
+
+    # Dashboard
+    - cmake(Boost)
+    - cmake(ECM)
+    - cmake(KF6CoreAddons)
+    - cmake(KF6I18n)
+    - cmake(KF6IconThemes)
+    - cmake(KF6Kirigami)
+    - cmake(KF6KirigamiAddons)
+    - cmake(KF6QQC2DesktopStyle)
+    - cmake(QCoro6)
+    - cmake(Qt6Core)
+    - cmake(Qt6CorePrivate)
+    - cmake(Qt6Quick)
+    - pkgconfig(CLI11)
+
+    # Monado recipe builddeps
+    - binary(doxygen)
+    - binary(glslangValidator)
+    - pkgconfig(bluez)
+    - pkgconfig(dbus-1)
+    - pkgconfig(egl)
+    - pkgconfig(eigen3)
+    - pkgconfig(gl)
+    - pkgconfig(gstreamer-1.0)
+    - pkgconfig(gstreamer-app-1.0)
+    - pkgconfig(gstreamer-video-1.0)
+    - pkgconfig(hidapi-libusb)
+    - pkgconfig(libbsd)
+    - pkgconfig(libcjson)
+    - pkgconfig(libdrm)
+    - pkgconfig(libjpeg)
+    - pkgconfig(libusb-1.0)
+    - pkgconfig(opencv5)
+    - pkgconfig(python3)
+    - pkgconfig(sdl2)
+    - pkgconfig(udev)
+    - pkgconfig(vulkan)
+    - pkgconfig(wayland-client)
+    - pkgconfig(wayland-protocols)
+    - pkgconfig(wayland-scanner)
+    - pkgconfig(x11)
+    - pkgconfig(x11-xcb)
+    - pkgconfig(xcb)
+    - pkgconfig(xrandr)
+    - pkgconfig(zlib)
+rundeps     :
+    - xrizer
+setup       : |
+    %cmake \
+        -DGIT_TAG="v%(version)" \
+        -DOVR_COMPAT_SEARCH_PATH=/usr/lib/xrizer \
+        -DWIVRN_BUILD_CLIENT=OFF \
+        -DWIVRN_BUILD_DASHBOARD=ON \
+        -DWIVRN_BUILD_SERVER=ON \
+        -DWIVRN_FEATURE_STEAMVR_LIGHTHOUSE=ON \
+        -DWIVRN_OPENXR_MANIFEST_TYPE=relative
+build       : |
+    %cmake_build
+install     : |
+    %cmake_install
+packages    :
+    - "%(name)-server":
+        paths:
+            - /usr/bin/wivrn-server
+            - /usr/bin/wivrnctl
+            - /usr/lib/firewalld/services/wivrn.xml
+            - /usr/lib/systemd/user/wivrn.service
+            - /usr/lib/wivrn/*
+            - /usr/share/bash-completion/completions/wivrnctl
+            - /usr/share/openxr/1/openxr_wivrn.json
+            - /usr/share/zsh/site-functions/_wivrnctl
+
+    - "%(name)-dashboard":
+        rundeps:
+            - wivrn-server
+        paths:
+            - /usr/bin/wivrn-dashboard
+            - /usr/share/applications/io.github.wivrn.wivrn.desktop
+            - /usr/share/icons/hicolor/scalable/apps/io.github.wivrn.wivrn.svg
+            - /usr/share/locale/*
+            - /usr/share/metainfo/io.github.wivrn.wivrn.metainfo.xml
